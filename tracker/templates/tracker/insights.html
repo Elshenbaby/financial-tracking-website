@@ -1,0 +1,81 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Insights - Finance Tracker{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Insights (External Analytics)</h1>
+
+{% if not connected %}
+<div class="alert alert-warning">
+    Analytics DB is not connected. Fill SQL Server settings in your <code>.env</code> and refresh this page.
+</div>
+<p class="mb-0">Required keys:</p>
+<ul>
+    <li>ANALYTICS_DB_NAME</li>
+    <li>ANALYTICS_DB_USER</li>
+    <li>ANALYTICS_DB_PASSWORD</li>
+    <li>ANALYTICS_DB_HOST</li>
+    <li>ANALYTICS_DB_PORT</li>
+    <li>ANALYTICS_ODBC_DRIVER (e.g., ODBC Driver 17 for SQL Server)</li>
+</ul>
+{% else %}
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <strong>Top 5 Spenders ({{ latest_year }})</strong>
+            </div>
+            <div class="card-body">
+                {% if top_spenders %}
+                    <div class="list-group list-group-flush">
+                        {% for e in top_spenders %}
+                        <div class="list-group-item d-flex justify-content-between">
+                            <span>{{ e.person.full_name }} (ID: {{ e.person.person_id }})</span>
+                            <span class="badge bg-danger">${{ e.total_year|floatformat:2 }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No data.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white"><strong>Recent YoY Growth</strong></div>
+            <div class="card-body">
+                {% if recent_growth %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Person</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Total YoY</th>
+                                    <th>% Change</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for g in recent_growth %}
+                                <tr>
+                                    <td>{{ g.person.full_name }} ({{ g.person.person_id }})</td>
+                                    <td>{{ g.year_from }}</td>
+                                    <td>{{ g.year_to }}</td>
+                                    <td>${{ g.total_yoy|floatformat:2 }}</td>
+                                    <td>{{ g.pct_change|floatformat:2 }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No data.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

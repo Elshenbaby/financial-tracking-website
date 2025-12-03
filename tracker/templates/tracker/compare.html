@@ -1,0 +1,118 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Compare Your Spending - Finance Tracker{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Compare Your Spending</h1>
+
+{% if not has_data %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> You need to add some transactions first to see comparisons.
+    <a href="{% url 'add_transaction' %}" class="alert-link">Add your first transaction</a>
+</div>
+{% else %}
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <strong><i class="bi bi-person"></i> Your Spending ({{ request.user.username }})</strong>
+            </div>
+            <div class="card-body">
+                <h3 class="text-primary">${{ user_total|floatformat:2 }}</h3>
+                <p class="text-muted">Total expenses this year</p>
+                
+                {% if user_categories %}
+                <h6 class="mt-3">Your Top Categories:</h6>
+                <ul class="list-group list-group-flush">
+                    {% for cat, amount in user_categories.items %}
+                        {% if amount > 0 %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-capitalize">{{ cat }}</span>
+                            <strong>${{ amount|floatformat:2 }}</strong>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if analytics_available %}
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <strong><i class="bi bi-bar-chart"></i> Average User (Benchmark)</strong>
+            </div>
+            <div class="card-body">
+                <h3 class="text-success">${{ avg_spending|floatformat:2 }}</h3>
+                <p class="text-muted">Average across all users</p>
+                
+                {% if comparison %}
+                <div class="alert {% if comparison.status == 'below' %}alert-success{% else %}alert-warning{% endif %} mt-3">
+                    {% if comparison.status == 'below' %}
+                        <i class="bi bi-check-circle"></i> <strong>Great job!</strong> You're spending {{ comparison.vs_average|floatformat:1 }}% less than average!
+                    {% else %}
+                        <i class="bi bi-exclamation-triangle"></i> You're spending {{ comparison.vs_average|floatformat:1 }}% more than average.
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if benchmark_categories %}
+                <h6 class="mt-3">Average by Category:</h6>
+                <ul class="list-group list-group-flush">
+                    {% for cat, avg in benchmark_categories.items %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-capitalize">{{ cat }}</span>
+                            <strong>${{ avg|floatformat:2 }}</strong>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-md-6">
+        <div class="card shadow-sm border-warning">
+            <div class="card-header bg-warning">
+                <strong><i class="bi bi-info-circle"></i> Benchmark Data</strong>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Benchmark data from external analytics is not connected yet.</p>
+                <p class="mb-0"><small>See <code>ANALYTICS_SETUP.md</code> to enable comparisons with historical spending data.</small></p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if analytics_available and comparison %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <strong><i class="bi bi-lightbulb"></i> Insights & Recommendations</strong>
+            </div>
+            <div class="card-body">
+                <h5>Based on your spending patterns:</h5>
+                <ul>
+                    {% if comparison.status == 'below' %}
+                        <li>✅ You're doing great! Keep up the good financial habits.</li>
+                        <li>💡 Consider investing or saving the difference.</li>
+                    {% else %}
+                        <li>📊 Review your top spending categories to identify savings opportunities.</li>
+                        <li>💰 Try setting monthly budgets for each category.</li>
+                        <li>📉 Aim to reduce spending by 10-15% in high-cost areas.</li>
+                    {% endif %}
+                    <li>📅 Track your expenses regularly to stay on top of your finances.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

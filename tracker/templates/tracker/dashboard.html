@@ -1,0 +1,181 @@
+﻿{% extends 'tracker/base.html' %}
+
+{% block title %}Dashboard - Finance Tracker{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Financial Dashboard</h1>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card bg-success text-white shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Income</h6>
+                        <h2 class="card-title mb-0">${{ total_income|floatformat:2 }}</h2>
+                        <small>{{ income_count }} transactions this month</small>
+                    </div>
+                    <i class="bi bi-cash-coin fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card bg-danger text-white shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Expenses</h6>
+                        <h2 class="card-title mb-0">${{ total_expenses|floatformat:2 }}</h2>
+                        <small>{{ expense_count }} transactions this month</small>
+                    </div>
+                    <i class="bi bi-wallet2 fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card bg-primary text-white shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Balance</h6>
+                        <h2 class="card-title mb-0">${{ balance|floatformat:2 }}</h2>
+                        <small>{{ total_transactions }} total transactions</small>
+                    </div>
+                    <i class="bi bi-piggy-bank fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Spending Categories -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-pie-chart-fill text-danger"></i> Top Spending by Category</h5>
+            </div>
+            <div class="card-body">
+                {% if category_expenses %}
+                    {% for category in category_expenses %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold">{{ category.name }}</span>
+                                <span class="text-muted">${{ category.total|floatformat:2 }} ({{ category.percentage|floatformat:1 }}%)</span>
+                            </div>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar bg-danger" role="progressbar" style="width: {{ category.percentage }}%"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center mb-0">No expenses recorded yet. Start by adding a transaction!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Income Sources -->
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up-arrow text-success"></i> Income by Category</h5>
+            </div>
+            <div class="card-body">
+                {% if income_sources %}
+                    {% for source in income_sources %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold">{{ source.name }}</span>
+                                <span class="text-muted">${{ source.total|floatformat:2 }} ({{ source.percentage|floatformat:1 }}%)</span>
+                            </div>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: {{ source.percentage }}%"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center mb-0">No income recorded yet. Start by adding a transaction!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Transactions</h5>
+                <a href="{% url 'transactions' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_transactions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Type</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in recent_transactions %}
+                                    <tr>
+                                        <td>{{ transaction.date|date:"M d, Y" }}</td>
+                                        <td>{{ transaction.description|default:"No description" }}</td>
+                                        <td><span class="badge bg-secondary">{{ transaction.category.name }}</span></td>
+                                        <td>
+                                            {% if transaction.transaction_type == 'income' %}
+                                                <span class="badge bg-success"><i class="bi bi-arrow-up"></i> Income</span>
+                                            {% else %}
+                                                <span class="badge bg-danger"><i class="bi bi-arrow-down"></i> Expense</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end {% if transaction.transaction_type == 'income' %}text-success{% else %}text-danger{% endif %} fw-bold">
+                                            {% if transaction.transaction_type == 'income' %}+{% else %}-{% endif %}
+                                            ${{ transaction.amount|floatformat:2 }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center mb-0">No transactions yet. Click "Add Transaction" to get started!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <h5 class="mb-3"><i class="bi bi-lightning-fill text-warning"></i> Quick Actions</h5>
+                <div class="d-flex gap-2 justify-content-center flex-wrap">
+                    <a href="{% url 'add_transaction' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Add Transaction
+                    </a>
+                    <a href="{% url 'transactions' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-list-ul"></i> View All Transactions
+                    </a>
+                    <a href="{% url 'powerbi_dashboard' %}" class="btn btn-outline-info">
+                        <i class="bi bi-bar-chart-fill"></i> Power BI Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

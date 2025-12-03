@@ -1,0 +1,75 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Power BI Dashboard - Finance Tracker{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-graph-up"></i> Financial Analytics Dashboard
+                    </h4>
+                </div>
+                <div class="card-body text-center py-5">
+                    {% if powerbi_report_url %}
+                        <div class="mb-4">
+                            <i class="bi bi-bar-chart-fill text-primary" style="font-size: 4rem;"></i>
+                        </div>
+                        <h3 class="mb-3">View Your Power BI Dashboard</h3>
+                        <p class="text-muted mb-4">
+                            Click the button below to open your interactive Power BI dashboard in a new tab.
+                        </p>
+                        <a href="{{ powerbi_report_url }}" 
+                           target="_blank" 
+                           class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-box-arrow-up-right"></i> Open Power BI Dashboard
+                        </a>
+                        
+                        <div class="mt-5">
+                            <h5 class="mb-3">Dashboard Features:</h5>
+                            <div class="row text-start">
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Category Spending Analysis</li>
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Yearly Comparison Charts</li>
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Income Group Insights</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Interactive Filters</li>
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Multi-Year Data (2022-2025)</li>
+                                        <li><i class="bi bi-check-circle-fill text-success"></i> Real-time Updates</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="mb-4">
+                            <i class="bi bi-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                        </div>
+                        <h3 class="mb-3">Power BI Dashboard Not Configured</h3>
+                        <div class="alert alert-info text-start mt-4">
+                            <h5><i class="bi bi-info-circle"></i> How to Connect Your Power BI Dashboard:</h5>
+                            <ol>
+                                <li>Open your Power BI report in Power BI Service (app.powerbi.com)</li>
+                                <li>Copy the URL from your browser's address bar</li>
+                                <li>Add the URL to <code>tracker/views.py</code> in the <code>powerbi_dashboard</code> function</li>
+                                <li>Refresh this page</li>
+                            </ol>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .list-unstyled li {
+        padding: 0.5rem 0;
+    }
+</style>
+{% endblock %}

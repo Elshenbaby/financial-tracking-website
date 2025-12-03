@@ -1,0 +1,6 @@
+Django>=4.2,<5.0
+djangorestframework>=3.14
+python-decouple>=3.8
+Pillow>=10.0
+mssql-django>=1.5
+pyodbc>=5.1
